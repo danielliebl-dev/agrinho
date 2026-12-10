@@ -1,1 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#245c3b">
+  <meta name="description" content="Cultive Junto: guia educativo de culturas, calendário agrícola, consórcios e planejamento para o Sul do Brasil.">
+  <title>Cultive Junto | Guia agrícola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Cultive Junto - início">
+      <span class="brand-mark">🌱</span>
+      <span><strong>Cultive Junto</strong><small>Conhecimento que floresce</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <a href="#inicio" class="nav-link active">Início</a>
+      <a href="#culturas" class="nav-link">Culturas</a>
+      <a href="#calendario" class="nav-link">Calendário</a>
+      <a href="#consorcios" class="nav-link">Consórcios</a>
+      <a href="#planejador" class="nav-link">Planejador</a>
+      <a href="#cuidados" class="nav-link">Cuidados</a>
+    </nav>
+    <button class="saved-top" id="showFavorites" title="Ver culturas salvas">♡ <span id="favoriteCount">0</span></button>
+  </header>
 
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-content">
+        <span class="eyebrow">AGRICULTURA PARA TODOS OS TAMANHOS DE PROPRIEDADE</span>
+        <h1>Plante com conhecimento.<br><em>Colha novas possibilidades.</em></h1>
+        <p>Informações simples para escolher culturas, entender as épocas de plantio, combinar espécies e cuidar melhor da terra no Sul do Brasil.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#culturas">Explorar culturas <span>→</span></a>
+          <a class="btn btn-light" href="#calendario">Ver calendário</a>
+        </div>
+        <div class="hero-note"><span class="dot"></span> Conteúdo educativo • Sem necessidade de cadastro</div>
+      </div>
+      <div class="hero-art" aria-label="Ilustração de uma horta diversificada">
+        <div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div>
+        <div class="crop crop-one">🌽</div><div class="crop crop-two">🎃</div><div class="crop crop-three">🥬</div>
+        <div class="art-label"><strong>Uma terra, várias culturas</strong><small>Aprender • Planejar • Cultivar</small></div>
+      </div>
+    </section>
+
+    <section class="quick-search section-wrap">
+      <div>
+        <span class="eyebrow">COMECE POR AQUI</span>
+        <h2>O que você deseja cultivar?</h2>
+        <p>Pesquise uma cultura ou explore por categoria.</p>
+      </div>
+      <form class="search-box" id="globalSearchForm">
+        <span>⌕</span><input id="globalSearch" type="search" placeholder="Ex.: milho, alface, laranja..." aria-label="Pesquisar cultura">
+        <button class="btn btn-primary" type="submit">Pesquisar</button>
+      </form>
+    </section>
+
+    <section class="section-wrap feature-grid" aria-label="Atalhos">
+      <a class="feature-card" href="#culturas"><span class="feature-icon green">🌿</span><strong>Guia de culturas</strong><small>Conheça plantas, clima, solo e manejo.</small><b>Explorar →</b></a>
+      <a class="feature-card" href="#calendario"><span class="feature-icon yellow">🗓️</span><strong>Calendário agrícola</strong><small>Veja sugestões por estação e mês.</small><b>Consultar →</b></a>
+      <a class="feature-card" href="#consorcios"><span class="feature-icon orange">🫘</span><strong>Plantio consorciado</strong><small>Descubra combinações e cuidados.</small><b>Aprender →</b></a>
+      <a class="feature-card" href="#planejador"><span class="feature-icon blue">📐</span><strong>Planeje sua área</strong><small>Organize um plano inicial de cultivo.</small><b>Planejar →</b></a>
+    </section>
+
+    <section class="section-wrap" id="culturas">
+      <div class="section-heading">
+        <div><span class="eyebrow">BIBLIOTECA AGRÍCOLA</span><h2>Conheça as culturas</h2><p>Informações iniciais para horta, roça, pomar e grandes áreas.</p></div>
+        <span class="result-count" id="resultCount">0 culturas</span>
+      </div>
+      <div class="filter-bar">
+        <label class="filter-search"><span>⌕</span><input id="cropSearch" type="search" placeholder="Buscar pelo nome..."></label>
+        <select id="categoryFilter" aria-label="Filtrar por categoria"><option value="Todas">Todas as categorias</option></select>
+        <select id="scaleFilter" aria-label="Filtrar por tipo de área">
+          <option value="Todas">Todos os tamanhos</option><option value="Horta">Horta</option><option value="Pequena propriedade">Pequena propriedade</option><option value="Grande área">Grande área</option><option value="Pomar">Pomar</option>
+        </select>
+        <select id="seasonFilter" aria-label="Filtrar por época"><option value="Todas">Todas as épocas</option><option value="Primavera">Primavera</option><option value="Verão">Verão</option><option value="Outono">Outono</option><option value="Inverno">Inverno</option></select>
+      </div>
+      <div class="crop-grid" id="cropGrid"></div>
+      <div class="empty-state hidden" id="emptyCrops">Nenhuma cultura encontrada. Tente mudar os filtros.</div>
+    </section>
+
+    <section class="calendar-section" id="calendario">
+      <div class="section-wrap">
+        <div class="section-heading">
+          <div><span class="eyebrow">PLANEJAMENTO AO LONGO DO ANO</span><h2>Calendário agrícola</h2><p>Selecione um mês para ver culturas que podem ser consideradas no Sul do Brasil.</p></div>
+          <span class="season-pill" id="currentSeason">Estação</span>
+        </div>
+        <div class="calendar-layout">
+          <div class="month-panel">
+            <div class="month-grid" id="monthGrid"></div>
+            <div class="calendar-legend"><span><i class="legend-dot"></i> Sugestões orientativas</span><span>Consulte variedade e zoneamento</span></div>
+          </div>
+          <div class="month-detail">
+            <span class="eyebrow">MÊS SELECIONADO</span><h3 id="monthTitle">Dezembro</h3>
+            <p id="monthDescription">Sugestões de cultivo para este período.</p>
+            <div id="monthCrops" class="month-crops"></div>
+            <div class="notice small-notice">As épocas variam conforme município, altitude, microclima, cultivar e condições do solo. O calendário não substitui o Zoneamento Agrícola de Risco Climático (ZARC).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap" id="consorcios">
+      <div class="section-heading">
+        <div><span class="eyebrow">CULTIVAR EM CONJUNTO</span><h2>Consórcios de culturas</h2><p>Duas ou mais espécies na mesma área, planejadas para conviver sem competição excessiva.</p></div>
+      </div>
+      <div class="consortium-grid" id="consortiumGrid"></div>
+      <div class="notice"><strong>Importante:</strong> compatibilidade depende das variedades, do espaçamento, da época e do manejo. Consórcio não significa que qualquer planta possa ser misturada com outra.</div>
+    </section>
+
+    <section class="planner-section" id="planejador">
+      <div class="section-wrap planner-layout">
+        <div class="planner-copy">
+          <span class="eyebrow">SEU PLANO DE CULTIVO</span><h2>Comece a planejar sua área</h2>
+          <p>Informe alguns detalhes para montar um roteiro inicial. O resultado é educativo e deve ser ajustado à realidade da propriedade.</p>
+          <ul class="check-list"><li>✓ Sugestões conforme o tipo de espaço</li><li>✓ Lista inicial de culturas</li><li>✓ Lembretes de planejamento</li></ul>
+        </div>
+        <form class="planner-card" id="plannerForm">
+          <label>Onde você pretende plantar?
+            <select id="planLocation"><option>Horta em casa</option><option>Pequena propriedade</option><option>Área rural maior</option><option>Pomar</option></select>
+          </label>
+          <label>Em qual estado fica a propriedade?
+            <select id="planState"><option>Santa Catarina (SC)</option><option>Paraná (PR)</option><option>Rio Grande do Sul (RS)</option></select>
+          </label>
+          <label>Qual é seu objetivo?
+            <select id="planGoal"><option>Produzir alimentos para a família</option><option>Diversificar a produção</option><option>Produção comercial</option><option>Melhorar a cobertura do solo</option></select>
+          </label>
+          <label>Qual é a área aproximada?
+            <select id="planArea"><option value="Até 50 m²">Até 50 m²</option><option value="50 a 500 m²">50 a 500 m²</option><option value="500 m² a 2 hectares">500 m² a 2 hectares</option><option value="Mais de 2 hectares">Mais de 2 hectares</option><option value="Ainda não sei">Ainda não sei</option></select>
+          </label>
+          <button class="btn btn-primary full" type="submit">Gerar meu roteiro <span>→</span></button>
+          <div id="plannerResult" class="planner-result hidden" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section-wrap care-section" id="cuidados">
+      <div class="section-heading"><div><span class="eyebrow">DO PREPARO À COLHEITA</span><h2>Cuidados essenciais</h2><p>Uma boa produção começa antes de colocar a semente na terra.</p></div></div>
+      <div class="care-grid">
+        <article class="care-card"><span>🧪</span><h3>Conheça o solo</h3><p>Faça análise de solo antes de corrigir a acidez ou definir a adubação. Observe textura, drenagem e matéria orgânica.</p></article>
+        <article class="care-card"><span>💧</span><h3>Cuide da água</h3><p>Irrigue conforme a necessidade da cultura e a umidade do solo. Evite encharcamento e desperdício.</p></article>
+        <article class="care-card"><span>🐛</span><h3>Monitore pragas</h3><p>Observe as plantas regularmente. Identifique corretamente o problema antes de escolher qualquer medida de controle.</p></article>
+        <article class="care-card"><span>🌾</span><h3>Proteja o solo</h3><p>Use cobertura vegetal, rotação de culturas e práticas que reduzam erosão e perda de nutrientes.</p></article>
+        <article class="care-card"><span>🌤️</span><h3>Observe o clima</h3><p>Considere geadas, chuva, calor, vento e previsão local. Proteja culturas sensíveis quando necessário.</p></article>
+        <article class="care-card"><span>🧺</span><h3>Planeje a colheita</h3><p>Conheça o ponto de colheita, planeje mão de obra e cuide da limpeza, seleção e armazenamento.</p></article>
+      </div>
+    </section>
+
+    <section class="region-section">
+      <div class="section-wrap region-layout">
+        <div><span class="eyebrow">ATENÇÃO AO SUL DO BRASIL</span><h2>Uma região, muitos microclimas.</h2><p>O Sul tem áreas de altitude, vales, planaltos e litoral. A mesma cultura pode ter épocas de plantio diferentes dependendo do município e da propriedade.</p><a class="text-link" href="https://www.gov.br/agricultura/pt-br/assuntos/riscos-seguro/risco-agropecuario/zoneamento-agricola" target="_blank" rel="noopener">Consultar o ZARC oficial ↗</a></div>
+        <div class="region-facts"><div><strong>3</strong><span>estados atendidos inicialmente</span></div><div><strong>4</strong><span>estações para planejar</span></div><div><strong>+</strong><span>culturas para explorar e aprender</span></div></div>
+      </div>
+    </section>
+
+    <section class="section-wrap sources-section" id="fontes">
+      <span class="eyebrow">APRENDA COM FONTES CONFIÁVEIS</span><h2>Onde buscar orientação técnica</h2>
+      <div class="source-list">
+        <a href="https://www.embrapa.br/" target="_blank" rel="noopener"><strong>Embrapa</strong><span>Pesquisa agropecuária e publicações técnicas ↗</span></a>
+        <a href="https://www.epagri.sc.gov.br/" target="_blank" rel="noopener"><strong>Epagri</strong><span>Pesquisa e extensão rural em Santa Catarina ↗</span></a>
+        <a href="https://www.idrparana.pr.gov.br/" target="_blank" rel="noopener"><strong>IDR-Paraná</strong><span>Pesquisa e assistência técnica no Paraná ↗</span></a>
+        <a href="https://www.agricultura.rs.gov.br/" target="_blank" rel="noopener"><strong>Secretaria da Agricultura do RS</strong><span>Informações agrícolas do Rio Grande do Sul ↗</span></a>
+        <a href="https://portal.inmet.gov.br/" target="_blank" rel="noopener"><strong>INMET</strong><span>Previsões, avisos e dados meteorológicos ↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="#inicio"><span class="brand-mark">🌱</span><span><strong>Cultive Junto</strong><small>Conhecimento que floresce</small></span></a>
+    <p>Conteúdo educativo para apoiar decisões agrícolas conscientes.</p>
+    <small>© <span id="year"></span> Cultive Junto • Projeto demonstrativo</small>
+  </footer>
+
+  <div class="modal-backdrop hidden" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" aria-label="Fechar">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button class="back-top" id="backTop" aria-label="Voltar ao topo">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>
