@@ -1,151 +1,496 @@
-/* Cultive Junto - versão inicial sem servidor.
-   Dados e favoritos ficam no navegador. Recomendações são educativas, não substituem assistência técnica. */
-const crops = [
-{id:"milho",name:"Milho",emoji:"🌽",category:"Grãos e cereais",scales:["Pequena propriedade","Grande área"],seasons:["Primavera","Verão"],climate:"Prefere temperaturas amenas a quentes e boa disponibilidade de luz. Sensível a geadas.",soil:"Solo fértil, bem drenado e com boa estrutura. A análise de solo orienta calagem e adubação.",water:"Necessidade de água aumenta em fases de crescimento rápido e formação de espigas. Evite encharcamento.",care:"Planeje população de plantas, controle de plantas espontâneas e monitoramento de pragas. Use sementes adequadas à região.",harvest:"Colha conforme a finalidade: milho verde ou grão seco. O ponto e a umidade de colheita variam.",companions:["Feijão","Abóbora","Mucuna (com manejo)"],notes:"Em consórcio, ajuste a época e o arranjo para reduzir competição. Para produção comercial, consulte recomendações técnicas e ZARC."},
-{id:"feijao",name:"Feijão",emoji:"🫘",category:"Grãos e cereais",scales:["Horta","Pequena propriedade","Grande área"],seasons:["Primavera","Verão","Outono"],climate:"Desenvolve-se melhor em clima ameno a quente, sem extremos de temperatura e excesso de chuva na maturação.",soil:"Solo bem drenado, fértil e sem compactação.",water:"Umidade regular é importante, principalmente na floração e formação de vagens. Evite molhar excessivamente a folhagem.",care:"Faça rotação, use sementes sadias e monitore doenças foliares e insetos. Há variedades de porte ereto e trepadoras.",harvest:"Colha vagens verdes para consumo ou plantas secas para grãos, conforme a variedade.",companions:["Milho","Abóbora"],notes:"Feijão trepador pode usar suporte, mas a combinação com milho precisa de sincronização e estrutura adequada."},
-{id:"abobora",name:"Abóbora e moranga",emoji:"🎃",category:"Hortaliças e frutos",scales:["Horta","Pequena propriedade"],seasons:["Primavera","Verão"],climate:"Prefere calor e sol pleno; é sensível a geadas.",soil:"Solo profundo, rico em matéria orgânica e bem drenado.",water:"Mantenha umidade regular, especialmente na implantação e frutificação.",care:"Reserve espaço para as ramas, monitore oídio e outras doenças e evite excesso de umidade nas folhas.",harvest:"Colha quando a casca estiver firme e a variedade apresentar sinais de maturação.",companions:["Milho","Feijão"],notes:"Em consórcio, controle a expansão das ramas para não sombrear ou sufocar as culturas vizinhas."},
-{id:"mandioca",name:"Mandioca",emoji:"🥔",category:"Raízes e tubérculos",scales:["Pequena propriedade","Grande área"],seasons:["Primavera","Verão"],climate:"Cultura de clima quente; o frio intenso e geadas podem prejudicar o desenvolvimento.",soil:"Prefere solo profundo, leve a médio e bem drenado. Evite áreas sujeitas a encharcamento.",water:"Estabelecimento inicial exige umidade, mas a cultura não tolera solo encharcado.",care:"Use manivas sadias, faça plantio em época adequada e controle matocompetição no início.",harvest:"O ciclo depende da variedade e do destino. Planeje a colheita conforme orientação local.",companions:["Feijão (no início do ciclo)","Abóbora (com espaço)"],notes:"Consórcios devem ser temporários e planejados para não competir com o fechamento das ramas."},
-{id:"batata-doce",name:"Batata-doce",emoji:"🍠",category:"Raízes e tubérculos",scales:["Horta","Pequena propriedade"],seasons:["Primavera","Verão"],climate:"Prefere clima quente e boa luminosidade; crescimento reduzido em frio intenso.",soil:"Solo solto, profundo e bem drenado favorece raízes uniformes.",water:"Precisa de água no estabelecimento; evite excesso durante formação das raízes.",care:"Use ramas sadias, controle plantas espontâneas e evite excesso de nitrogênio, que favorece ramas.",harvest:"Colheita varia com cultivar e destino; manuseie com cuidado para evitar ferimentos.",companions:["Milho (com arranjo planejado)"],notes:"As ramas ocupam espaço. Evite consorciar com culturas pequenas que precisam de luz."},
-{id:"batata",name:"Batata",emoji:"🥔",category:"Raízes e tubérculos",scales:["Pequena propriedade","Grande área"],seasons:["Outono","Inverno","Primavera"],climate:"Prefere temperaturas amenas; calor excessivo prejudica tuberização. Geadas podem danificar a parte aérea.",soil:"Solo solto, profundo, bem drenado e sem torrões grandes.",water:"Umidade uniforme é importante; oscilações podem afetar os tubérculos.",care:"Use batata-semente certificada, faça amontoa e monitore requeima e outras doenças.",harvest:"Colha quando a rama estiver madura e a película dos tubérculos estiver firme.",companions:["Alface (em bordaduras, com planejamento)"],notes:"Evite repetir solanáceas na mesma área. Rotação é especialmente importante."},
-{id:"cenoura",name:"Cenoura",emoji:"🥕",category:"Raízes e tubérculos",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"Muitas cultivares se adaptam a clima ameno; escolha cultivar indicada para a época e região.",soil:"Solo profundo, solto, sem pedras e bem drenado. Esterco fresco pode deformar raízes.",water:"Mantenha umidade constante durante germinação e crescimento.",care:"Semeie diretamente, faça desbaste e mantenha canteiro sem competição de plantas espontâneas.",harvest:"Colha conforme tamanho e ciclo da cultivar.",companions:["Alface","Rabanete","Cebola"],notes:"A escolha da cultivar de verão ou inverno faz diferença no Sul."},
-{id:"beterraba",name:"Beterraba",emoji:"🫜",category:"Raízes e tubérculos",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"Adapta-se bem a temperaturas amenas; calor forte pode reduzir qualidade.",soil:"Solo fértil, solto e bem drenado.",water:"Irrigação regular favorece raízes uniformes.",care:"Faça desbaste, controle plantas espontâneas e evite oscilações grandes de umidade.",harvest:"Colha quando as raízes atingirem tamanho adequado ao uso.",companions:["Alface","Cebola"],notes:"Não deixe plantas muito adensadas; o desbaste é importante."},
-{id:"alface",name:"Alface",emoji:"🥬",category:"Hortaliças folhosas",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera","Verão"],climate:"Prefere temperaturas amenas. No calor, algumas variedades podem florescer precocemente.",soil:"Solo fértil, com matéria orgânica e boa drenagem.",water:"Exige umidade frequente e regular, sem encharcar.",care:"Escolha variedade adequada à estação, faça escalonamento de plantio e monitore lesmas e doenças.",harvest:"Colha folhas externas ou a planta inteira, conforme variedade e preferência.",companions:["Cenoura","Rabanete","Cebolinha"],notes:"No verão do Sul, procure cultivares tolerantes ao calor e ofereça água e manejo adequados."},
-{id:"couve",name:"Couve",emoji:"🥬",category:"Hortaliças folhosas",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"Adapta-se bem a clima ameno e tolera frio moderado, conforme cultivar.",soil:"Solo fértil, rico em matéria orgânica e bem drenado.",water:"Mantenha umidade regular, principalmente após transplante.",care:"Monitore lagartas, pulgões e doenças. Retire folhas muito velhas ou doentes.",harvest:"Colha folhas externas gradualmente, preservando o centro de crescimento.",companions:["Cebola","Alface"],notes:"Faça rotação com culturas de outras famílias para reduzir problemas fitossanitários."},
-{id:"repolho",name:"Repolho",emoji:"🥬",category:"Hortaliças folhosas",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"Prefere temperaturas amenas; escolha cultivares adequadas ao período.",soil:"Solo fértil, profundo e bem drenado.",water:"Precisa de umidade regular para formar cabeças.",care:"Transplante mudas vigorosas e monitore lagartas e pulgões.",harvest:"Colha quando a cabeça estiver firme e bem formada.",companions:["Cebola","Alface"],notes:"Evite plantar repetidamente outras brássicas no mesmo canteiro."},
-{id:"brocolis",name:"Brócolis",emoji:"🥦",category:"Hortaliças folhosas",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"Prefere clima ameno; calor pode prejudicar a formação das inflorescências.",soil:"Solo fértil, com boa matéria orgânica e drenagem.",water:"Umidade regular, sem encharcamento.",care:"Use cultivar indicada para a época, adube conforme análise e monitore lagartas.",harvest:"Colha a cabeça antes da abertura das flores; algumas variedades rebrotam.",companions:["Cebola","Alface"],notes:"O período de plantio muda conforme cultivar de inverno ou verão."},
-{id:"couve-flor",name:"Couve-flor",emoji:"🥦",category:"Hortaliças folhosas",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"É sensível a extremos; escolha cultivar adaptada à temperatura local.",soil:"Solo fértil, profundo e bem drenado.",water:"Necessita umidade regular para formar a cabeça.",care:"Mantenha nutrição equilibrada e monitore pragas de brássicas.",harvest:"Colha a cabeça compacta, antes de perder qualidade.",companions:["Cebola","Alface"],notes:"A escolha de cultivar é decisiva para o sucesso no Sul."},
-{id:"rucula",name:"Rúcula",emoji:"🥗",category:"Hortaliças folhosas",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"Desenvolve-se bem em clima ameno; calor pode acelerar florescimento e deixar folhas mais fortes.",soil:"Solo fértil, leve e bem drenado.",water:"Irrigue com regularidade para folhas tenras.",care:"Faça semeaduras escalonadas e colha folhas jovens.",harvest:"Pode ser colhida em cortes ou planta inteira.",companions:["Cenoura","Alface"],notes:"Em épocas quentes, prefira local com sol da manhã e observe a necessidade de irrigação."},
-{id:"rabanete",name:"Rabanete",emoji:"🔴",category:"Raízes e tubérculos",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"Ciclo rápido, geralmente melhor em temperaturas amenas.",soil:"Solo solto, sem pedras e bem drenado.",water:"Umidade regular evita raízes rachadas ou muito fibrosas.",care:"Semeie diretamente e faça desbaste para garantir espaço.",harvest:"Colha no tamanho recomendado; atrasar pode comprometer textura.",companions:["Alface","Cenoura"],notes:"Pode ocupar espaços entre culturas de ciclo mais longo, desde que não haja competição."},
-{id:"tomate",name:"Tomate",emoji:"🍅",category:"Hortaliças de fruto",scales:["Horta","Pequena propriedade","Grande área"],seasons:["Primavera","Verão"],climate:"Prefere temperaturas moderadas e boa luminosidade. Calor, frio e umidade excessivos podem prejudicar flores e frutos.",soil:"Solo fértil, profundo e bem drenado.",water:"Irrigue junto ao solo, de forma regular, evitando molhar folhas.",care:"Use tutoramento, faça condução conforme tipo, rotação e monitoramento de doenças.",harvest:"Colha conforme o uso e o estágio de maturação desejado.",companions:["Manjericão (não substitui controle de pragas)","Alface (no início do ciclo)"],notes:"Tomate e batata pertencem à mesma família e compartilham doenças; evite sucedê-los sem rotação."},
-{id:"pepino",name:"Pepino",emoji:"🥒",category:"Hortaliças de fruto",scales:["Horta","Pequena propriedade"],seasons:["Primavera","Verão"],climate:"Cultura de clima quente, sensível a geadas.",soil:"Solo fértil, leve e bem drenado.",water:"Necessita água regular, principalmente na frutificação.",care:"Pode ser conduzido em tutor ou rasteiro; garanta ventilação e monitore oídio.",harvest:"Colha frutos ainda tenros, conforme tipo e finalidade.",companions:["Alface (no início)","Milho (como quebra-vento apenas se bem planejado)"],notes:"Não deixe as ramas sombrearem culturas de porte baixo."},
-{id:"abobrinha",name:"Abobrinha",emoji:"🥒",category:"Hortaliças de fruto",scales:["Horta","Pequena propriedade"],seasons:["Primavera","Verão"],climate:"Prefere calor e não tolera geada.",soil:"Solo fértil, rico em matéria orgânica e bem drenado.",water:"Irrigação constante, sem encharcamento.",care:"Reserve espaço, favoreça polinização e monitore doenças foliares.",harvest:"Colha frutos ainda jovens e firmes.",companions:["Milho (com espaçamento)"],notes:"Uma ou poucas plantas podem produzir bastante; considere o espaço disponível."},
-{id:"cebola",name:"Cebola",emoji:"🧅",category:"Hortaliças",scales:["Horta","Pequena propriedade","Grande área"],seasons:["Outono","Inverno"],climate:"Fotoperíodo e temperatura influenciam a formação do bulbo; use cultivar indicada para a região.",soil:"Solo fértil, leve e bem drenado.",water:"Umidade regular no crescimento; reduza próximo à maturação conforme orientação técnica.",care:"Controle plantas espontâneas no início e evite excesso de nitrogênio no final.",harvest:"Colha quando a planta apresentar sinais de maturação e faça cura adequada.",companions:["Cenoura","Alface","Couve"],notes:"A escolha da cultivar conforme latitude e duração do dia é essencial."},
-{id:"alho",name:"Alho",emoji:"🧄",category:"Hortaliças",scales:["Horta","Pequena propriedade","Grande área"],seasons:["Outono","Inverno"],climate:"Necessita condições específicas de frio e fotoperíodo, variáveis por cultivar.",soil:"Solo bem drenado, fértil e sem compactação.",water:"Umidade adequada no desenvolvimento; excesso próximo à colheita prejudica conservação.",care:"Use alho-semente de procedência, escolha cultivar adaptada e monitore doenças.",harvest:"Colha quando a parte aérea amarelar e secar, conforme cultivar.",companions:["Cenoura","Alface"],notes:"Consulte assistência local sobre vernalização e cultivares adequadas."},
-{id:"morango",name:"Morango",emoji:"🍓",category:"Frutíferas",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"Prefere clima ameno; cultivares diferem em exigência de frio e fotoperíodo.",soil:"Solo leve, rico em matéria orgânica e bem drenado; canteiro elevado pode ajudar.",water:"Irrigação regular, preferencialmente por gotejamento.",care:"Use mudas sadias, cobertura adequada e monitore ácaros, fungos e lesmas.",harvest:"Colha frutos maduros com cuidado e mantenha higiene na área.",companions:["Alface (com espaço e manejo)"],notes:"É importante escolher cultivar e sistema de produção indicados para a região."},
-{id:"feijao-vagem",name:"Feijão-vagem",emoji:"🫛",category:"Leguminosas",scales:["Horta","Pequena propriedade"],seasons:["Primavera","Verão"],climate:"Prefere temperaturas amenas a quentes, sem geadas.",soil:"Solo fértil, bem drenado e com boa estrutura.",water:"Umidade regular na floração e formação das vagens.",care:"Há tipos de porte baixo e trepador; instale suporte para variedades trepadoras.",harvest:"Colha vagens tenras antes de ficarem fibrosas.",companions:["Milho (trepador, com planejamento)","Cenoura"],notes:"Evite excesso de nitrogênio e faça rotação de leguminosas."},
-{id:"ervilha",name:"Ervilha",emoji:"🫛",category:"Leguminosas",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno"],climate:"Cultura de clima fresco; calor intenso prejudica a produção.",soil:"Solo bem drenado, fértil e com matéria orgânica.",water:"Mantenha umidade sem encharcar.",care:"Use suporte para variedades trepadoras e semeie em época fresca.",harvest:"Colha vagens verdes ou grãos secos conforme cultivar.",companions:["Cenoura","Rabanete"],notes:"É uma opção interessante para períodos mais frios, respeitando a cultivar."},
-{id:"aveia-preta",name:"Aveia-preta",emoji:"🌾",category:"Cobertura e adubação verde",scales:["Pequena propriedade","Grande área"],seasons:["Outono","Inverno"],climate:"Adapta-se a clima subtropical e é usada como cobertura de inverno.",soil:"Adapta-se a diferentes solos, mas responde a boa fertilidade e drenagem.",water:"Estabelecimento depende de umidade adequada; depois cobre o solo.",care:"Defina densidade e manejo conforme objetivo: cobertura, pastejo ou palhada.",harvest:"Pode ser manejada antes de produzir sementes, conforme sistema de plantio direto.",companions:["Ervilhaca","Nabo-forrageiro"],notes:"A mistura de espécies pode diversificar raízes e cobertura; ajuste proporções com orientação técnica."},
-{id:"ervilhaca",name:"Ervilhaca",emoji:"🌱",category:"Cobertura e adubação verde",scales:["Pequena propriedade","Grande área"],seasons:["Outono","Inverno"],climate:"Leguminosa de inverno, adaptada a regiões de clima mais ameno.",soil:"Prefere solo corrigido e bem drenado.",water:"Estabelecimento depende de umidade; evita-se encharcamento.",care:"Pode ser consorciada com gramíneas de inverno; planeje manejo e dessecação/rolagem.",harvest:"Geralmente manejada como adubação verde ou cobertura, antes da formação de sementes conforme objetivo.",companions:["Aveia-preta","Azevém"],notes:"Contribui com nitrogênio via fixação biológica quando bem nodulada; não é adubo instantâneo."},
-{id:"nabo-forrageiro",name:"Nabo-forrageiro",emoji:"🌼",category:"Cobertura e adubação verde",scales:["Pequena propriedade","Grande área"],seasons:["Outono","Inverno"],climate:"Cultura de inverno usada em cobertura e ciclagem de nutrientes.",soil:"Adapta-se a diferentes condições, evitando áreas encharcadas.",water:"Precisa de umidade para estabelecimento.",care:"Pode ser usado em mistura com gramíneas e leguminosas. Planeje o manejo antes de produzir sementes.",harvest:"Normalmente é manejado como cobertura, não como hortaliça de raiz.",companions:["Aveia-preta","Ervilhaca"],notes:"Não confundir nabo-forrageiro de cobertura com nabo de mesa."},
-{id:"azevem",name:"Azevém",emoji:"🌱",category:"Pastagens e forrageiras",scales:["Pequena propriedade","Grande área"],seasons:["Outono","Inverno","Primavera"],climate:"Forrageira de estação fria, muito utilizada no Sul.",soil:"Responde à correção e fertilidade do solo; boa drenagem favorece estabelecimento.",water:"Produção depende de umidade e temperatura.",care:"Ajuste lotação e altura de entrada/saída dos animais para evitar degradação.",harvest:"Pastejo ou corte conforme manejo e estágio da planta.",companions:["Aveia-preta","Trevos"],notes:"Manejo de pastagem deve considerar espécie, categoria animal e orientação zootécnica."},
-{id:"trevo-branco",name:"Trevo-branco",emoji:"🍀",category:"Pastagens e forrageiras",scales:["Pequena propriedade","Grande área"],seasons:["Outono","Inverno","Primavera"],climate:"Leguminosa perene de clima ameno, adequada a ambientes com umidade.",soil:"Prefere solo corrigido, fértil e com boa disponibilidade de fósforo.",water:"Tem melhor desempenho com umidade; sofre em estiagens fortes.",care:"Pode compor pastagens com gramíneas; cuidado com manejo de pastejo e risco de timpanismo em ruminantes.",harvest:"Pastejo controlado, evitando superpastejo.",companions:["Azevém","Aveia"],notes:"Em sistemas pecuários, busque orientação técnica sobre introdução e manejo de leguminosas."},
-{id:"trigo",name:"Trigo",emoji:"🌾",category:"Grãos e cereais",scales:["Grande área","Pequena propriedade"],seasons:["Outono","Inverno"],climate:"Cereal de inverno; cultivares possuem exigências diferentes e risco de geada na fase reprodutiva.",soil:"Solo profundo, fértil e bem drenado.",water:"Necessidade varia ao longo do ciclo; excesso de umidade favorece doenças.",care:"Use cultivar recomendada, sementes tratadas quando indicado, rotação e monitoramento de doenças.",harvest:"Colha com umidade adequada e planeje secagem e armazenamento.",companions:["Não é recomendado misturar em linha com culturas de horta sem planejamento"],notes:"Consulte o ZARC e as recomendações estaduais para cultivar e município."},
-{id:"soja",name:"Soja",emoji:"🫘",category:"Grãos e cereais",scales:["Grande área","Pequena propriedade"],seasons:["Primavera","Verão"],climate:"Cultura de verão; fotoperíodo e grupo de maturidade influenciam adaptação.",soil:"Solo corrigido, estruturado e bem drenado.",water:"Sensível à falta de água em fases críticas, especialmente floração e enchimento de grãos.",care:"Use cultivar adaptada, inoculação quando recomendada, rotação, monitoramento de pragas e doenças.",harvest:"Colha na maturação adequada, com regulagem e umidade compatíveis.",companions:["Milho safrinha em sucessão, conforme calendário e região"],notes:"Soja em sucessão com milho é sistema de sucessão, não necessariamente consórcio simultâneo. Siga ZARC."},
-{id:"sorgo",name:"Sorgo",emoji:"🌾",category:"Grãos e cereais",scales:["Grande área","Pequena propriedade"],seasons:["Primavera","Verão"],climate:"Cultura de clima quente, com tolerância relativa à seca dependendo do tipo.",soil:"Adapta-se a diferentes solos, evitando encharcamento.",water:"Mais tolerante à restrição hídrica que algumas culturas, mas precisa de água para bom estabelecimento.",care:"Escolha tipo granífero, forrageiro ou silageiro conforme finalidade. Maneje plantas voluntárias.",harvest:"Ponto depende do uso: grão, silagem ou pastejo.",companions:["Pode integrar sistemas com braquiárias em planejamento específico"],notes:"Forrageiras de sorgo exigem cuidados de manejo e segurança animal."},
-{id:"laranja",name:"Laranja",emoji:"🍊",category:"Frutíferas",scales:["Pomar","Pequena propriedade","Grande área"],seasons:["Primavera","Outono"],climate:"Citrus prefere clima subtropical sem geadas fortes; local e porta-enxerto influenciam adaptação.",soil:"Solo profundo, bem drenado e sem impedimentos ao desenvolvimento radicular.",water:"Mudas precisam de água regular; plantas adultas também sofrem com estiagem.",care:"Escolha mudas certificadas, faça poda de formação, nutrição baseada em análise e monitore doenças como greening.",harvest:"Época depende da variedade e região.",companions:["Cobertura baixa manejada entre linhas, sem competir com árvores jovens"],notes:"Em áreas sujeitas a frio intenso, escolha local protegido e consulte assistência técnica sobre cultivares e porta-enxertos."},
-{id:"limao",name:"Limão",emoji:"🍋",category:"Frutíferas",scales:["Pomar","Pequena propriedade"],seasons:["Primavera","Verão","Outono"],climate:"Citrus é sensível a geadas fortes; microclima protegido pode ajudar.",soil:"Solo profundo e bem drenado.",water:"Irrigação importante para mudas e períodos secos.",care:"Use mudas sadias, monitore pragas e doenças, mantenha cobertura manejada e faça poda quando necessária.",harvest:"Varia conforme espécie e cultivar, com produção em diferentes épocas.",companions:["Cobertura vegetal baixa e manejada"],notes:"Evite competição de gramíneas junto ao tronco, especialmente em mudas."},
-{id:"pessego",name:"Pêssego",emoji:"🍑",category:"Frutíferas",scales:["Pomar","Pequena propriedade"],seasons:["Inverno","Primavera"],climate:"Frutífera de clima temperado; necessidade de frio varia conforme cultivar.",soil:"Solo profundo, drenado e com boa fertilidade.",water:"Água é importante no crescimento dos frutos, evitando encharcamento.",care:"Escolha cultivar de baixa ou alta exigência de frio conforme local; faça poda e raleio conforme recomendação.",harvest:"Colheita na maturação de consumo ou transporte.",companions:["Cobertura vegetal manejada nas entrelinhas"],notes:"Escolher cultivar errada para a região pode comprometer brotação e produção."},
-{id:"maca",name:"Maçã",emoji:"🍎",category:"Frutíferas",scales:["Pomar","Grande área"],seasons:["Inverno","Primavera"],climate:"Exigência de frio varia muito entre cultivares; altitude e clima local são decisivos.",soil:"Solo profundo, bem drenado e com boa estrutura.",water:"Necessita disponibilidade de água, especialmente no desenvolvimento dos frutos.",care:"Planeje polinização, poda, raleio e manejo fitossanitário. Use mudas certificadas.",harvest:"Varia conforme cultivar e altitude.",companions:["Cobertura vegetal nas entrelinhas"],notes:"Consulte assistência técnica local para cultivares, polinizadoras e porta-enxertos."},
-{id:"ameixa",name:"Ameixa",emoji:"🟣",category:"Frutíferas",scales:["Pomar","Pequena propriedade"],seasons:["Inverno","Primavera"],climate:"Necessidade de frio depende da espécie e cultivar.",soil:"Solo profundo, fértil e bem drenado.",water:"Umidade regular no estabelecimento e desenvolvimento dos frutos.",care:"Escolha cultivar adaptada, verifique necessidade de polinizadora e faça poda de formação.",harvest:"Conforme cultivar e maturação dos frutos.",companions:["Cobertura vegetal manejada"],notes:"A adaptação climática e a polinização precisam ser verificadas antes do plantio."},
-{id:"figo",name:"Figo",emoji:"🟣",category:"Frutíferas",scales:["Pomar","Pequena propriedade"],seasons:["Primavera","Verão"],climate:"Adapta-se a clima subtropical, mas geadas fortes podem danificar ramos.",soil:"Solo bem drenado, com boa matéria orgânica.",water:"Irrigue mudas e plantas em períodos secos.",care:"Faça poda de formação e produção, controle brotações e monitore ferrugem.",harvest:"Colha frutos maduros com cuidado, pois são delicados.",companions:["Cobertura baixa manejada"],notes:"Reserve espaço para copa e circulação de ar."},
-{id:"arroz",name:"Arroz",emoji:"🌾",category:"Grãos e cereais",scales:["Grande área","Pequena propriedade"],seasons:["Primavera","Verão"],climate:"Arroz irrigado e de terras altas têm exigências e sistemas muito diferentes.",soil:"Depende do sistema; arroz irrigado exige área e manejo hídrico específicos.",water:"Demanda hídrica e manejo variam muito entre sistemas.",care:"Escolha sistema e cultivar adequados; o arroz irrigado exige estrutura e manejo especializado.",harvest:"Conforme maturação e umidade dos grãos.",companions:[],notes:"Não é uma recomendação genérica para qualquer propriedade. Consulte assistência técnica e disponibilidade de água."},
-{id:"melancia",name:"Melancia",emoji:"🍉",category:"Hortaliças e frutos",scales:["Pequena propriedade","Grande área"],seasons:["Primavera","Verão"],climate:"Cultura de calor, sensível a geadas.",soil:"Solo leve, profundo e bem drenado.",water:"Precisa de água no crescimento e frutificação; excesso próximo à maturação pode afetar qualidade.",care:"Reserve espaço para ramas, faça rotação e monitore doenças e polinização.",harvest:"Ponto de colheita depende da variedade e indicadores de maturação.",companions:["Milho como quebra-vento somente com planejamento"],notes:"A cultura ocupa bastante área; avalie espaço e mercado antes do plantio."},
-{id:"manjericao",name:"Manjericão",emoji:"🌿",category:"Temperos e aromáticas",scales:["Horta","Pequena propriedade"],seasons:["Primavera","Verão"],climate:"Prefere calor e sol; sensível ao frio.",soil:"Solo leve, fértil e bem drenado.",water:"Mantenha umidade regular sem encharcar.",care:"Belisque pontas para estimular ramificação e retire flores se desejar prolongar colheita de folhas.",harvest:"Colha ramos e folhas regularmente.",companions:["Tomate (combinação popular, sem garantia de controle de pragas)"],notes:"A presença de manjericão não substitui monitoramento e manejo integrado."},
-{id:"cebolinha",name:"Cebolinha",emoji:"🌱",category:"Temperos e aromáticas",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"Adapta-se a clima ameno e pode ser cultivada em diferentes épocas.",soil:"Solo fértil, com matéria orgânica e boa drenagem.",water:"Irrigue para manter crescimento contínuo.",care:"Corte folhas sem danificar a base; divida touceiras quando necessário.",harvest:"Colheita de folhas conforme necessidade.",companions:["Alface","Cenoura"],notes:"Boa opção para vasos e pequenos canteiros."},
-{id:"salsa",name:"Salsa",emoji:"🌿",category:"Temperos e aromáticas",scales:["Horta","Pequena propriedade"],seasons:["Outono","Inverno","Primavera"],climate:"Prefere temperaturas amenas, com adaptação conforme cultivar.",soil:"Solo fértil, leve e bem drenado.",water:"Mantenha umidade durante germinação e crescimento.",care:"A germinação pode ser lenta; mantenha canteiro úmido e faça desbaste.",harvest:"Corte folhas externas e preserve o centro.",companions:["Alface","Cebolinha"],notes:"Pode ser cultivada em vasos com profundidade suficiente."}
-];
 
-const consortia = [
-{title:"Milho + feijão + abóbora",emoji:["🌽","🫘","🎃"],type:"Consórcio tradicional",description:"Sistema conhecido como 'três irmãs'. As espécies ocupam diferentes espaços e podem complementar funções no cultivo.",points:["Milho pode servir de suporte ao feijão trepador.","Feijão realiza fixação biológica de nitrogênio quando bem nodulado.","Abóbora cobre parte do solo e suas folhas fazem sombra."],care:"Planeje a sequência e o espaçamento. Use variedades compatíveis e impeça que as ramas sombreiem excessivamente as outras plantas. A fixação de nitrogênio não significa adubação imediata e completa para o milho."},
-{title:"Alface + cenoura + rabanete",emoji:["🥬","🥕","🔴"],type:"Horta diversificada",description:"Culturas com partes colhidas e ciclos diferentes podem compartilhar o canteiro quando há espaço suficiente.",points:["Rabanete tem ciclo geralmente curto.","Cenoura ocupa o espaço de formação de raízes.","Alface pode ser colhida antes de sombrear as demais."],care:"Prepare solo solto, faça desbaste e irrigue regularmente. Ajuste distâncias à variedade e não deixe o canteiro adensado."},
-{title:"Tomate + manjericão",emoji:["🍅","🌿"],type:"Horta aromática",description:"Uma combinação comum em hortas domésticas, útil para diversificar o canteiro e aproveitar espaço.",points:["Ambos gostam de boa luminosidade.","Manjericão pode ser colhido como tempero.","O arranjo facilita o manejo de uma horta diversificada."],care:"Mantenha ventilação, tutoramento e irrigação no solo. Não prometa que o manjericão elimina pragas: monitore e controle cada problema corretamente."},
-{title:"Aveia-preta + ervilhaca",emoji:["🌾","🌱"],type:"Cobertura de inverno",description:"Mistura de gramínea e leguminosa usada em sistemas de cobertura e adubação verde.",points:["Aveia contribui com palhada e cobertura.","Ervilhaca é leguminosa e pode fixar nitrogênio.","A mistura diversifica arquitetura e raízes."],care:"Ajuste proporções, época e manejo ao objetivo. Faça análise de solo e planeje o manejo da cobertura antes da cultura seguinte."},
-{title:"Nabo-forrageiro + aveia-preta",emoji:["🌼","🌾"],type:"Cobertura do solo",description:"Duas espécies de inverno que podem compor misturas de cobertura em áreas agrícolas.",points:["Cobertura ajuda a proteger o solo da chuva.","Raízes exploram diferentes camadas do perfil.","A palhada pode auxiliar o plantio direto."],care:"Escolha densidade e data de semeadura conforme região. Maneje antes de produzir sementes e considere a cultura seguinte."},
-{title:"Milho + mucuna",emoji:["🌽","🌿"],type:"Consórcio com leguminosa",description:"Pode ser usado em sistemas específicos de produção e cobertura, com atenção à competição.",points:["Mucuna é leguminosa de crescimento vigoroso.","Pode produzir biomassa e cobrir o solo.","Milho mantém a produção principal quando o arranjo é bem planejado."],care:"A mucuna pode competir e sombrear o milho. Defina época de semeadura e manejo com assistência técnica; não é combinação automática para qualquer área."}
-];
+/* ==========================================================
+   CULTIVE JUNTO - EXPANSÃO DE CONTEÚDO
+   Cole este bloco no FINAL do script.js original.
+   Não substitui as funções e os dados anteriores.
+========================================================== */
 
-const months = [
-{name:"Janeiro",season:"Verão",desc:"Período quente e frequentemente úmido. Atenção a doenças, drenagem e manejo da água.",items:["Milho (conforme calendário local)","Feijão-vagem","Abobrinha","Pepino","Alface tolerante ao calor","Cebolinha"]},
-{name:"Fevereiro",season:"Verão",desc:"Planeje a transição para o outono e observe a janela de cada cultura.",items:["Feijão (conforme região)","Cenoura (cultivar adequada)","Beterraba","Rabanete","Couve","Brócolis de época indicada"]},
-{name:"Março",season:"Outono",desc:"Começa a transição para temperaturas mais amenas. Bom momento para planejar canteiros de outono.",items:["Alface","Rúcula","Cenoura","Beterraba","Ervilha (conforme região)","Aveia-preta para cobertura"]},
-{name:"Abril",season:"Outono",desc:"Temperaturas tendem a cair. Considere hortaliças de clima ameno e coberturas de inverno.",items:["Alho (conforme cultivar e região)","Cebola","Couve","Repolho","Brócolis","Ervilhaca e aveia-preta"]},
-{name:"Maio",season:"Outono",desc:"Período mais frio se aproxima; proteja mudas sensíveis e planeje culturas de inverno.",items:["Alho","Cebola","Ervilha","Rúcula","Acelga","Aveia-preta e azevém"]},
-{name:"Junho",season:"Inverno",desc:"Frio e geadas podem ocorrer. Escolha espécies adaptadas e proteja culturas sensíveis.",items:["Alho","Cebola","Couve","Brócolis","Repolho","Ervilha"]},
-{name:"Julho",season:"Inverno",desc:"Mantenha atenção às geadas, à umidade e ao crescimento mais lento das culturas.",items:["Alho","Cebola","Couve-flor","Rúcula","Acelga","Aveia-preta (conforme janela)"]},
-{name:"Agosto",season:"Inverno",desc:"Planeje a primavera e prepare áreas para culturas de verão, respeitando o risco de geada tardia.",items:["Alface","Cenoura","Beterraba","Rabanete","Brócolis (cultivar adequada)","Preparação para milho e feijão"]},
-{name:"Setembro",season:"Primavera",desc:"A elevação das temperaturas abre janelas para culturas de primavera, mas geadas tardias ainda podem ocorrer.",items:["Milho (conforme ZARC)","Feijão (conforme região)","Abóbora","Pepino","Tomate em muda","Abobrinha"]},
-{name:"Outubro",season:"Primavera",desc:"Época de implantação de diversas culturas de verão, conforme umidade e calendário local.",items:["Milho","Feijão","Abóbora","Tomate","Pepino","Melancia"]},
-{name:"Novembro",season:"Primavera",desc:"Calor e chuvas podem acelerar o crescimento; cuide da drenagem e da sanidade das plantas.",items:["Milho","Feijão-vagem","Abobrinha","Pepino","Quiabo","Alface tolerante ao calor"]},
-{name:"Dezembro",season:"Verão",desc:"Verão exige atenção à irrigação, chuvas fortes, erosão e doenças favorecidas pela umidade.",items:["Milho (conforme calendário local)","Feijão-vagem","Abóbora","Pepino","Quiabo","Cebolinha"]}
-];
+/* 1. GUIAS MAIS DETALHADOS PARA AS CULTURAS */
 
-const $ = (s)=>document.querySelector(s);
-const saved = new Set(JSON.parse(localStorage.getItem("cultiveFavoritos") || "[]"));
-let selectedMonth = new Date().getMonth();
-let activeModalCrop = null;
+const guiasAvancados = {
+  milho: {
+    plantio: "Escolha sementes de boa procedência e uma cultivar adaptada à região. Prepare o solo sem deixá-lo excessivamente pulverizado. A profundidade e o espaçamento dependem do tipo de semente, do solo e do objetivo da produção.",
+    etapas: "No início, a planta precisa se estabelecer sem competição com plantas espontâneas. Durante o crescimento, acompanhe o desenvolvimento das folhas e do colmo. A floração e a formação dos grãos são fases importantes para a disponibilidade de água.",
+    manejo: "Observe o aparecimento de lagartas, manchas nas folhas e plantas com desenvolvimento irregular. Faça o controle de plantas espontâneas principalmente no início do ciclo. Evite repetir milho continuamente na mesma área sem planejamento de rotação.",
+    problemas: "A falta de água em fases importantes pode reduzir a formação de espigas. Encharcamento, compactação e deficiência nutricional também prejudicam o desenvolvimento.",
+    consorcio: "Pode ser combinado com feijão e abóbora em sistemas planejados. O milho pode servir de suporte para feijões trepadores, mas o arranjo precisa evitar competição por luz, água e nutrientes."
+  },
 
-function saveFavorites(){localStorage.setItem("cultiveFavoritos",JSON.stringify([...saved]));$("#favoriteCount").textContent=saved.size}
-function showToast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove("show"),2300)}
-function seasonForMonth(m){return months[m].season}
-function populateCategories(){
- const cats=[...new Set(crops.map(c=>c.category))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
- $("#categoryFilter").innerHTML='<option value="Todas">Todas as categorias</option>'+cats.map(c=>`<option>${c}</option>`).join("");
+  feijao: {
+    plantio: "Utilize sementes sadias e escolha variedades adequadas à época. O solo deve estar bem preparado, com boa drenagem e sem compactação. O plantio pode ser feito em linhas ou pequenas áreas de horta.",
+    etapas: "Acompanhe a emergência das plantas e mantenha o canteiro livre de competição. Na floração e formação das vagens, a disponibilidade regular de água é especialmente importante.",
+    manejo: "Evite molhar excessivamente as folhas. Observe manchas, amarelecimento, insetos e deformações. Faça rotação com culturas de outras famílias e não utilize sementes de plantas doentes.",
+    problemas: "Excesso de umidade favorece doenças. Calor intenso, falta de água e competição com plantas espontâneas também podem prejudicar a produção.",
+    consorcio: "Pode ser cultivado com milho e abóbora em sistemas tradicionais. Em pequenas hortas, avalie o porte da variedade e o espaço disponível."
+  },
+
+  abobora: {
+    plantio: "Escolha um local com bastante sol e espaço para o desenvolvimento das ramas. Prepare covas ou canteiros com solo fértil, matéria orgânica bem curtida e boa drenagem.",
+    etapas: "Depois da emergência, acompanhe o crescimento das ramas. Na floração, a presença de polinizadores é importante para a formação dos frutos. Evite que as ramas cubram completamente as culturas vizinhas.",
+    manejo: "Mantenha umidade regular, principalmente no estabelecimento e na formação dos frutos. Observe folhas com manchas, pó branco e sinais de insetos. Evite excesso de água sobre a folhagem.",
+    problemas: "Pouca polinização pode resultar em frutos que não se desenvolvem. Umidade excessiva e falta de ventilação favorecem doenças.",
+    consorcio: "Pode ocupar a parte baixa de sistemas com milho e feijão, mas suas ramas precisam de espaço. Em hortas pequenas, pode competir com alface e outras culturas de porte baixo."
+  },
+
+  cenoura: {
+    plantio: "A cenoura é normalmente semeada diretamente no canteiro. O solo deve ser profundo, solto e sem pedras ou torrões grandes. Evite esterco fresco, que pode prejudicar o formato das raízes.",
+    etapas: "A germinação exige umidade constante. Quando as plantas estiverem estabelecidas, faça o desbaste para que cada raiz tenha espaço para crescer.",
+    manejo: "Retire plantas espontâneas com cuidado para não danificar as raízes. Irrigue de maneira uniforme e evite grandes oscilações entre períodos secos e muito úmidos.",
+    problemas: "Solo compactado, pedras, excesso de adubo nitrogenado e falta de espaço podem causar raízes deformadas ou pequenas.",
+    consorcio: "Pode compartilhar canteiro com alface, rabanete e cebola, desde que haja espaço. O rabanete tem ciclo curto e pode ser colhido antes de a cenoura ocupar todo o espaço."
+  },
+
+  alface: {
+    plantio: "Pode ser cultivada por sementes ou mudas. Escolha variedades adequadas à estação, pois algumas toleram melhor o calor e outras se desenvolvem melhor no frio.",
+    etapas: "Após o transplante, mantenha o solo úmido para favorecer o enraizamento. A planta precisa de luminosidade, mas em períodos muito quentes pode se beneficiar de proteção parcial contra o sol mais forte.",
+    manejo: "Irrigue regularmente, preferencialmente junto ao solo. Observe lesmas, pulgões e folhas com manchas. Retire folhas muito danificadas e mantenha o canteiro ventilado.",
+    problemas: "Calor excessivo pode provocar florescimento precoce. Falta de água prejudica a qualidade das folhas e encharcamento favorece doenças.",
+    consorcio: "É uma das culturas mais versáteis para canteiros diversificados. Pode ser combinada com cenoura, rabanete, beterraba, cebola e cebolinha, respeitando o espaço de cada espécie."
+  },
+
+  tomate: {
+    plantio: "Utilize mudas vigorosas e escolha local com boa luminosidade. Prepare o solo com matéria orgânica bem curtida e boa drenagem. O tutoramento deve ser planejado desde o início.",
+    etapas: "Após o transplante, acompanhe o crescimento e conduza a planta conforme o tipo de tomate. Durante a floração e frutificação, mantenha a irrigação regular.",
+    manejo: "Evite molhar as folhas durante a irrigação. Faça inspeções frequentes para observar manchas, insetos e alterações nos frutos. Mantenha boa circulação de ar entre as plantas.",
+    problemas: "Umidade elevada e pouca ventilação favorecem doenças. Oscilações de água podem provocar problemas na qualidade dos frutos.",
+    consorcio: "Pode ser cultivado com manjericão e, no início do ciclo, com alface. Essas combinações não garantem controle de pragas. O tomate precisa de espaço e luminosidade."
+  },
+
+  pepino: {
+    plantio: "Escolha um local ensolarado e solo fértil, leve e bem drenado. Pode ser semeado diretamente ou implantado por mudas, conforme o sistema escolhido.",
+    etapas: "O crescimento é rápido em condições favoráveis. Se utilizar tutoramento, instale a estrutura antes que as ramas fiquem grandes. A floração e a frutificação exigem água regular.",
+    manejo: "Mantenha a área ventilada e observe o aparecimento de manchas e pó branco nas folhas. Colha os frutos regularmente para manter a produção.",
+    problemas: "Geadas prejudicam a cultura. Falta de água, encharcamento e doenças foliares podem comprometer o desenvolvimento.",
+    consorcio: "Pode compartilhar espaço com alface no início do ciclo. Quando as ramas crescerem, precisam de estrutura e espaço para não sombrear as demais plantas."
+  },
+
+  cebola: {
+    plantio: "A escolha da cultivar é muito importante, pois a formação do bulbo depende da adaptação ao clima e ao comprimento do dia. O solo deve ser leve e bem drenado.",
+    etapas: "Durante o crescimento das folhas, mantenha a umidade regular. A formação e a maturação do bulbo exigem atenção ao manejo da água.",
+    manejo: "Controle plantas espontâneas, pois a cebola tem crescimento inicial relativamente lento. Evite excesso de nitrogênio no final do ciclo.",
+    problemas: "Encharcamento favorece doenças e pode prejudicar a conservação dos bulbos. Cultivar inadequada à região pode não formar bulbos satisfatórios.",
+    consorcio: "Pode ser combinada com cenoura, alface e algumas folhosas. Organize as linhas para que nenhuma espécie impeça a luminosidade e o desenvolvimento da outra."
+  },
+
+  alho: {
+    plantio: "Utilize bulbilhos de boa procedência e cultivares adaptadas à região. O solo precisa ser bem drenado e livre de compactação.",
+    etapas: "O desenvolvimento das folhas ocorre antes da formação completa dos bulbos. A cultura possui exigências específicas de frio e fotoperíodo, que variam conforme a cultivar.",
+    manejo: "Mantenha o canteiro sem competição e observe sinais de doenças. A irrigação deve ser ajustada ao estágio da cultura, evitando excesso próximo à maturação.",
+    problemas: "Umidade excessiva pode favorecer doenças e prejudicar a conservação. Material de plantio inadequado também pode comprometer a produção.",
+    consorcio: "Pode ser organizado em canteiros diversificados com alface e cenoura, desde que o espaçamento e a época sejam compatíveis."
+  },
+
+  morango: {
+    plantio: "Escolha mudas sadias e cultivares adaptadas à região. Canteiros elevados podem facilitar a drenagem e o manejo. A cobertura do solo ajuda a manter os frutos limpos.",
+    etapas: "Após o estabelecimento, acompanhe o crescimento das folhas, flores e frutos. A irrigação regular é importante, preferencialmente sem molhar excessivamente a parte aérea.",
+    manejo: "Retire frutos deteriorados, mantenha a área limpa e observe ácaros, lesmas e doenças. Evite deixar frutos em contato direto com solo úmido.",
+    problemas: "Excesso de umidade, pouca ventilação e mudas contaminadas favorecem problemas fitossanitários.",
+    consorcio: "Pode compartilhar a área com alface em arranjos planejados, mas evite adensamento. O morangueiro precisa de espaço para ventilação e colheita."
+  },
+
+  couve: {
+    plantio: "Pode ser implantada por mudas. Escolha local com boa luminosidade e solo fértil, rico em matéria orgânica e bem drenado.",
+    etapas: "Após o transplante, mantenha umidade regular. A colheita pode ser feita gradualmente, retirando as folhas externas e preservando o centro de crescimento.",
+    manejo: "Observe regularmente o verso das folhas, onde podem aparecer lagartas e pulgões. Retire folhas muito velhas ou doentes e faça rotação de culturas.",
+    problemas: "Lagartas, pulgões, doenças foliares e falta de água podem prejudicar a produção.",
+    consorcio: "Pode ser organizada com cebola, alface e cebolinha, desde que não haja competição excessiva. Evite repetir brássicas no mesmo local por vários ciclos."
+  },
+
+  brocolis: {
+    plantio: "Utilize mudas vigorosas e escolha cultivar adequada à estação. O brócolis prefere temperaturas amenas e solo fértil, profundo e bem drenado.",
+    etapas: "Depois do transplante, mantenha umidade regular. A formação da cabeça exige boas condições de nutrição, água e temperatura.",
+    manejo: "Monitore lagartas e pulgões. Faça inspeções frequentes nas folhas e mantenha o canteiro limpo.",
+    problemas: "Calor inadequado à cultivar pode prejudicar a formação da cabeça. Falta de água e deficiência nutricional também afetam a qualidade.",
+    consorcio: "Pode compartilhar canteiro com alface e cebola quando o espaçamento permitir. Não plante repetidamente com repolho e couve no mesmo local."
+  },
+
+  ervilha: {
+    plantio: "Prefere períodos frescos. Semeie em solo bem drenado e escolha variedade de porte baixo ou trepador conforme o espaço disponível.",
+    etapas: "Acompanhe a germinação e instale suportes para variedades trepadoras. Mantenha umidade regular durante a floração e formação das vagens.",
+    manejo: "Evite encharcamento e excesso de calor. Observe manchas nas folhas e mantenha boa ventilação.",
+    problemas: "Temperaturas elevadas podem reduzir a produção. Solo encharcado prejudica as raízes.",
+    consorcio: "Pode ser combinada com cenoura e rabanete em canteiros de estação fresca. Planeje a disposição para que o suporte não sombreie outras culturas."
+  },
+
+  "aveia-preta": {
+    plantio: "É uma opção de cobertura de inverno bastante utilizada no Sul. A semeadura deve considerar a época, a finalidade e as condições da área.",
+    etapas: "Após a emergência, acompanhe o fechamento da cobertura. O crescimento depende da umidade, da fertilidade e da temperatura.",
+    manejo: "Defina se o objetivo é palhada, pastejo ou cobertura para plantio direto. O manejo precisa ocorrer antes que a planta produza sementes, conforme o objetivo.",
+    problemas: "Semeadura fora da época e manejo inadequado podem reduzir a cobertura ou dificultar a implantação da cultura seguinte.",
+    consorcio: "Pode ser misturada com ervilhaca e nabo-forrageiro. A proporção entre espécies deve considerar o objetivo da cobertura e a cultura que virá depois."
+  },
+
+  ervilhaca: {
+    plantio: "Escolha sementes de boa qualidade e faça a implantação em época adequada ao inverno da região. A cultura prefere solo corrigido e bem drenado.",
+    etapas: "Acompanhe o estabelecimento e a formação da cobertura. A fixação biológica de nitrogênio depende da nodulação e das condições do solo.",
+    manejo: "Pode ser consorciada com gramíneas de inverno. Planeje o manejo antes da cultura seguinte e evite deixar a espécie produzir sementes quando isso não for desejado.",
+    problemas: "Solo muito ácido, baixa fertilidade e encharcamento podem prejudicar a nodulação e o crescimento.",
+    consorcio: "A combinação com aveia-preta diversifica a cobertura. A ervilhaca contribui como leguminosa, enquanto a aveia forma palhada."
+  }
+};
+
+
+/* 2. ADICIONAR AS ORIENTAÇÕES ÀS FICHAS EXISTENTES */
+
+const abrirFichaOriginal = openCrop;
+
+openCrop = function(id) {
+  const c = crops.find(x => x.id === id);
+  if (!c) return;
+
+  activeModalCrop = c;
+
+  const guia = guiasAvancados[id] || {
+    plantio: "Escolha sementes ou mudas de boa procedência e observe as recomendações específicas da variedade.",
+    etapas: "Acompanhe o desenvolvimento desde a emergência até a colheita, observando mudanças nas folhas e no crescimento.",
+    manejo: "Mantenha o solo em boas condições, controle plantas espontâneas e faça inspeções frequentes.",
+    problemas: "Observe alterações na coloração, manchas, insetos e desenvolvimento irregular. Identificar o problema cedo facilita o manejo.",
+    consorcio: "Planeje as combinações considerando porte, ciclo, luminosidade, água e espaço disponível."
+  };
+
+  $("#modalContent").innerHTML = `
+    <span class="eyebrow">${c.category}</span>
+    <h2 id="modalTitle">${c.emoji} ${c.name}</h2>
+
+    <div class="modal-meta">
+      ${c.seasons.map(s => `<span class="tag">${s}</span>`).join("")}
+      ${c.scales.map(s => `<span class="tag">${s}</span>`).join("")}
+    </div>
+
+    <h3>Conhecendo a cultura</h3>
+    <p>${c.climate}</p>
+
+    <h3>Solo e preparo da área</h3>
+    <p>${c.soil}</p>
+
+    <h3>Como fazer o plantio</h3>
+    <p>${guia.plantio}</p>
+
+    <h3>Etapas de desenvolvimento</h3>
+    <p>${guia.etapas}</p>
+
+    <h3>Água e irrigação</h3>
+    <p>${c.water}</p>
+
+    <h3>Cuidados durante o cultivo</h3>
+    <p>${c.care}</p>
+    <p>${guia.manejo}</p>
+
+    <h3>Problemas que merecem atenção</h3>
+    <p>${guia.problemas}</p>
+
+    <h3>Colheita</h3>
+    <p>${c.harvest}</p>
+
+    <h3>Consórcios e combinações</h3>
+    <p>${c.companions.length ? c.companions.join(" • ") : "Não há combinação específica cadastrada nesta ficha."}</p>
+    <p>${guia.consorcio}</p>
+
+    <div class="notice">${c.notes}</div>
+
+    <div class="notice">
+      <strong>Importante:</strong> as orientações são educativas. Cultivar, clima, análise do solo, época de plantio e manejo local podem mudar as recomendações.
+    </div>
+
+    <button class="btn btn-primary full" id="modalFavorite">
+      ${saved.has(c.id) ? "♥ Remover dos salvos" : "♡ Salvar esta cultura"}
+    </button>
+  `;
+
+  $("#cropModal").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+};
+
+
+/* 3. NOVOS CONSÓRCIOS DE CULTURAS */
+
+consortia.push(
+
+{
+  title: "Cenoura + cebola",
+  emoji: ["🥕","🧅"],
+  type: "Horta diversificada",
+  description: "Duas culturas de raízes e bulbos que podem ocupar linhas próximas em um canteiro bem organizado.",
+  points: [
+    "As duas culturas podem ser organizadas em linhas separadas.",
+    "A cenoura precisa de solo solto e profundo.",
+    "A cebola possui crescimento inicial lento e exige controle de plantas espontâneas."
+  ],
+  care: "Mantenha distância suficiente entre as linhas. Não considere que uma espécie elimina automaticamente as pragas da outra. Faça irrigação uniforme e acompanhe o desenvolvimento das raízes e dos bulbos."
+},
+
+{
+  title: "Alface + cebolinha",
+  emoji: ["🥬","🌱"],
+  type: "Horta doméstica",
+  description: "Uma combinação interessante para canteiros pequenos e hortas próximas à cozinha.",
+  points: [
+    "A alface ocupa espaço com suas folhas.",
+    "A cebolinha cresce em touceiras e permite cortes sucessivos.",
+    "As duas podem ser colhidas em momentos diferentes."
+  ],
+  care: "Evite plantar as touceiras muito próximas da alface. Mantenha umidade regular e luminosidade suficiente para ambas."
+},
+
+{
+  title: "Beterraba + alface",
+  emoji: ["🫜","🥬"],
+  type: "Canteiro diversificado",
+  description: "Combinação possível entre uma cultura de raiz e outra de folhas.",
+  points: [
+    "A alface pode ser colhida antes de ocupar todo o espaço.",
+    "A beterraba precisa de espaço para formar a raiz.",
+    "O plantio escalonado ajuda a distribuir as colheitas."
+  ],
+  care: "Faça o desbaste da beterraba e mantenha distância entre as plantas. Evite adensamento e competição por água."
+},
+
+{
+  title: "Pepino + alface",
+  emoji: ["🥒","🥬"],
+  type: "Consórcio temporário",
+  description: "A alface pode aproveitar o espaço enquanto o pepino ainda está em fase inicial.",
+  points: [
+    "A alface possui ciclo relativamente curto.",
+    "O pepino desenvolve ramas e pode ocupar bastante espaço.",
+    "A colheita antecipada da alface reduz a competição."
+  ],
+  care: "Essa combinação funciona melhor quando planejada como temporária. Quando o pepino crescer, evite que suas folhas cubram as alfaces."
+},
+
+{
+  title: "Couve + cebolinha",
+  emoji: ["🥬","🌱"],
+  type: "Horta diversificada",
+  description: "Uma combinação para aproveitar o espaço entre plantas de couve e temperos.",
+  points: [
+    "A couve possui porte maior e colheita gradual.",
+    "A cebolinha pode ocupar espaços menores.",
+    "As culturas têm formas diferentes de crescimento."
+  ],
+  care: "Reserve espaço para a copa da couve. Faça inspeções nas folhas e não confie na cebolinha como único método de controle de insetos."
+},
+
+{
+  title: "Rúcula + rabanete",
+  emoji: ["🥗","🔴"],
+  type: "Canteiro de ciclo curto",
+  description: "Duas culturas de crescimento relativamente rápido, interessantes para organizar colheitas escalonadas.",
+  points: [
+    "A rúcula pode ser colhida jovem.",
+    "O rabanete pode ser retirado em pouco tempo, conforme a variedade.",
+    "As duas aproveitam canteiros de estação fresca."
+  ],
+  care: "Semeie com espaço adequado e mantenha umidade constante. Não atrase demais a colheita do rabanete."
+},
+
+{
+  title: "Brócolis + alface",
+  emoji: ["🥦","🥬"],
+  type: "Consórcio temporário",
+  description: "A alface pode ocupar parte do canteiro enquanto o brócolis ainda está em desenvolvimento.",
+  points: [
+    "A alface pode ser colhida antes de o brócolis atingir maior porte.",
+    "O brócolis precisa de espaço para formar sua cabeça.",
+    "O plantio escalonado ajuda no aproveitamento da área."
+  ],
+  care: "Evite que a alface fique sombreada pelo brócolis. Use cultivares adequadas à época e monitore lagartas."
+},
+
+{
+  title: "Tomate + alface",
+  emoji: ["🍅","🥬"],
+  type: "Consórcio temporário",
+  description: "A alface pode aproveitar o espaço entre tomateiros no início do desenvolvimento.",
+  points: [
+    "A alface tem ciclo mais curto.",
+    "O tomate precisa de tutoramento e espaço.",
+    "A alface pode ser retirada antes de o tomateiro fechar o espaço."
+  ],
+  care: "Não mantenha alfaces espremidas sob tomateiros adultos. Garanta ventilação, luminosidade e irrigação adequada."
+},
+
+{
+  title: "Feijão-vagem + cenoura",
+  emoji: ["🫛","🥕"],
+  type: "Horta diversificada",
+  description: "Combinação possível entre uma leguminosa e uma cultura de raiz.",
+  points: [
+    "A cenoura ocupa o espaço de formação das raízes.",
+    "O feijão-vagem pode ter porte baixo ou trepador.",
+    "As culturas podem ser organizadas em linhas diferentes."
+  ],
+  care: "Escolha a variedade de feijão conforme o espaço. Se for trepadora, instale suporte e evite sombrear a cenoura."
+},
+
+{
+  title: "Alho + alface",
+  emoji: ["🧄","🥬"],
+  type: "Canteiro diversificado",
+  description: "Duas culturas que podem ser organizadas em linhas separadas, respeitando as épocas de plantio.",
+  points: [
+    "A alface permite colheita de folhas ou da planta inteira.",
+    "O alho permanece mais tempo no canteiro.",
+    "O planejamento das linhas facilita os tratos culturais."
+  ],
+  care: "Observe as exigências de temperatura e época do alho. Evite excesso de água e mantenha espaço para o desenvolvimento das duas culturas."
+},
+
+{
+  title: "Couve-flor + alface",
+  emoji: ["🥦","🥬"],
+  type: "Consórcio temporário",
+  description: "A alface pode ser utilizada no espaço disponível durante a fase inicial da couve-flor.",
+  points: [
+    "A alface pode ser colhida antes de a couve-flor ocupar todo o canteiro.",
+    "A couve-flor precisa de espaço para formar a cabeça.",
+    "O plantio temporário permite aproveitar melhor a área."
+  ],
+  care: "Use cultivares adequadas ao clima. Evite adensamento e mantenha boa circulação de ar."
+},
+
+{
+  title: "Abobrinha + alface",
+  emoji: ["🥒","🥬"],
+  type: "Consórcio temporário",
+  description: "A alface pode ser cultivada no início do ciclo da abobrinha, antes da expansão das folhas.",
+  points: [
+    "A alface possui ciclo mais curto.",
+    "A abobrinha precisa de espaço para suas folhas e frutos.",
+    "A retirada da alface reduz a competição posterior."
+  ],
+  care: "Não plante alface onde as folhas da abobrinha irão cobri-la por muito tempo. Reserve espaço para circulação e colheita."
+},
+
+{
+  title: "Ervilha + rabanete",
+  emoji: ["🫛","🔴"],
+  type: "Horta de clima fresco",
+  description: "Duas culturas que podem ser utilizadas em canteiros de outono e inverno, conforme a região.",
+  points: [
+    "A ervilha prefere temperaturas frescas.",
+    "O rabanete apresenta ciclo geralmente curto.",
+    "O rabanete pode ser colhido antes de a ervilha ocupar mais espaço."
+  ],
+  care: "Planeje a posição dos suportes da ervilha. Mantenha o solo drenado e evite excesso de umidade."
+},
+
+{
+  title: "Cebola + alface + cenoura",
+  emoji: ["🧅","🥬","🥕"],
+  type: "Consórcio de três culturas",
+  description: "Uma proposta de organização de canteiro com espécies de partes colhidas e ciclos diferentes.",
+  points: [
+    "A alface permite colheita antecipada.",
+    "A cenoura precisa de solo solto para formar raízes.",
+    "A cebola pode ocupar linhas próprias."
+  ],
+  care: "A combinação exige planejamento de espaçamento e época. Não misture as sementes sem organização: defina linhas e faça desbaste."
+},
+
+{
+  title: "Morango + alface",
+  emoji: ["🍓","🥬"],
+  type: "Horta diversificada",
+  description: "Uma possibilidade para aproveitar espaços próximos ao morangueiro, sem comprometer a ventilação.",
+  points: [
+    "A alface possui ciclo mais curto.",
+    "O morango permanece por mais tempo na área.",
+    "O plantio escalonado pode distribuir as colheitas."
+  ],
+  care: "Evite adensamento e excesso de umidade. Mantenha os frutos afastados do solo e preserve a circulação de ar."
+},
+
+{
+  title: "Aveia-preta + ervilhaca + nabo-forrageiro",
+  emoji: ["🌾","🌱","🌼"],
+  type: "Cobertura de inverno diversificada",
+  description: "Mistura de gramínea, leguminosa e espécie de cobertura utilizada em sistemas agrícolas planejados.",
+  points: [
+    "A aveia contribui para a formação de palhada.",
+    "A ervilhaca pode fixar nitrogênio quando bem nodulada.",
+    "O nabo-forrageiro apresenta sistema radicular diferente das outras espécies."
+  ],
+  care: "As proporções e a época de semeadura precisam ser ajustadas ao objetivo e à cultura seguinte. Planeje o manejo antes da produção de sementes."
+},
+
+{
+  title: "Milho + feijão-vagem",
+  emoji: ["🌽","🫛"],
+  type: "Consórcio com leguminosa",
+  description: "O milho pode servir como suporte para determinadas variedades trepadoras de feijão-vagem.",
+  points: [
+    "O milho apresenta crescimento vertical.",
+    "O feijão-vagem pode utilizar suporte.",
+    "A combinação diversifica a produção da área."
+  ],
+  care: "Nem toda variedade de milho ou feijão é adequada para esse arranjo. Observe o peso das ramas, o momento de plantio e a competição por luz e água."
+},
+
+{
+  title: "Cenoura + rabanete + alface",
+  emoji: ["🥕","🔴","🥬"],
+  type: "Consórcio de ciclos diferentes",
+  description: "Uma combinação para canteiros diversificados, com espécies que podem ser colhidas em momentos diferentes.",
+  points: [
+    "O rabanete pode ser colhido primeiro.",
+    "A alface permite colheita antes de atingir grande porte.",
+    "A cenoura permanece no canteiro até formar a raiz."
+  ],
+  care: "Faça o desbaste e mantenha o canteiro organizado. O sucesso depende do espaço disponível e da escolha das variedades."
 }
-function renderCrops(){
- const q=$("#cropSearch").value.trim().toLocaleLowerCase("pt-BR");
- const cat=$("#categoryFilter").value,scale=$("#scaleFilter").value,season=$("#seasonFilter").value;
- const filtered=crops.filter(c=>(!q||(c.name+" "+c.category+" "+c.climate).toLocaleLowerCase("pt-BR").includes(q))&&(cat==="Todas"||c.category===cat)&&(scale==="Todas"||c.scales.includes(scale))&&(season==="Todas"||c.seasons.includes(season)));
- $("#resultCount").textContent=`${filtered.length} ${filtered.length===1?"cultura":"culturas"}`;
- $("#emptyCrops").classList.toggle("hidden",filtered.length!==0);
- $("#cropGrid").innerHTML=filtered.map(c=>`<article class="crop-card">
-  <div class="crop-top"><span class="crop-emoji">${c.emoji}</span><button class="favorite-btn ${saved.has(c.id)?"is-favorite":""}" data-fav="${c.id}" aria-label="Salvar ${c.name}">${saved.has(c.id)?"♥":"♡"}</button></div>
-  <h3>${c.name}</h3><p>${c.category} • ${c.climate.slice(0,78)}${c.climate.length>78?"…":""}</p>
-  <div class="tag-row"><span class="tag">${c.seasons.slice(0,2).join(" / ")}</span><span class="tag">${c.scales[0]}</span></div>
-  <button class="card-link" data-open="${c.id}">Ver ficha completa →</button></article>`).join("");
-}
-function renderMonths(){
- $("#monthGrid").innerHTML=months.map((m,i)=>`<button class="month-btn ${i===selectedMonth?"selected":""}" data-month="${i}">${m.name}<small>${m.season}</small></button>`).join("");
- const m=months[selectedMonth];$("#monthTitle").textContent=m.name;$("#monthDescription").textContent=m.desc;$("#currentSeason").textContent=m.season;
- $("#monthCrops").innerHTML=m.items.map(name=>`<span class="month-crop">${name}</span>`).join("");
-}
-function renderConsortia(){
- $("#consortiumGrid").innerHTML=consortia.map((c,i)=>`<article class="consortium-card"><div class="consortium-visual">${c.emoji.map(e=>`<span>${e}</span>`).join("")}</div><span class="eyebrow">${c.type}</span><h3>${c.title}</h3><p>${c.description}</p><ul>${c.points.map(p=>`<li>${p}</li>`).join("")}</ul><button class="card-link" data-consortium="${i}">Ver cuidados →</button></article>`).join("");
-}
-function openCrop(id){
- const c=crops.find(x=>x.id===id);if(!c)return;activeModalCrop=c;
- $("#modalContent").innerHTML=`<span class="eyebrow">${c.category}</span><h2 id="modalTitle">${c.emoji} ${c.name}</h2><div class="modal-meta">${c.seasons.map(s=>`<span class="tag">${s}</span>`).join("")}${c.scales.map(s=>`<span class="tag">${s}</span>`).join("")}</div>
- <p>${c.climate}</p><h3>Solo</h3><p>${c.soil}</p><h3>Água e irrigação</h3><p>${c.water}</p><h3>Como cuidar</h3><p>${c.care}</p><h3>Colheita</h3><p>${c.harvest}</p><h3>Possíveis combinações</h3><p>${c.companions.length?c.companions.join(" • "):"Não há combinação sugerida nesta ficha."}</p><div class="notice">${c.notes}</div><button class="btn btn-primary full" id="modalFavorite">${saved.has(c.id)?"♥ Remover dos salvos":"♡ Salvar esta cultura"}</button>`;
- $("#cropModal").classList.remove("hidden");document.body.style.overflow="hidden";
-}
-function closeModal(){$("#cropModal").classList.add("hidden");document.body.style.overflow="";activeModalCrop=null}
-function showFavorites(){
- const favs=crops.filter(c=>saved.has(c.id));
- if(!favs.length){showToast("Você ainda não salvou nenhuma cultura.");return}
- $("#cropSearch").value="";$("#categoryFilter").value="Todas";$("#scaleFilter").value="Todas";$("#seasonFilter").value="Todas";
- $("#cropGrid").innerHTML=favs.map(c=>`<article class="crop-card"><div class="crop-top"><span class="crop-emoji">${c.emoji}</span><button class="favorite-btn is-favorite" data-fav="${c.id}">♥</button></div><h3>${c.name}</h3><p>${c.category}</p><button class="card-link" data-open="${c.id}">Ver ficha completa →</button></article>`).join("");
- $("#resultCount").textContent=`${favs.length} culturas salvas`;$(" #culturas");
- document.querySelector("#culturas").scrollIntoView({behavior:"smooth"});
-}
-function makePlan(e){
- e.preventDefault();
- const loc=$("#planLocation").value,state=$("#planState").value,goal=$("#planGoal").value,area=$("#planArea").value;
- let suggestions=[];
- if(loc==="Horta em casa") suggestions=["Alface, rúcula e rabanete em canteiros escalonados","Cebolinha, salsa e manjericão em vasos ou bordaduras","Tomate ou abobrinha apenas se houver espaço e sol suficientes"];
- else if(loc==="Pomar") suggestions=["Escolher frutíferas adaptadas à altitude e ao frio local","Planejar cobertura vegetal manejada nas entrelinhas","Avaliar polinização, porta-enxerto e necessidade de proteção contra geadas"];
- else if(loc==="Pequena propriedade") suggestions=["Diversificar entre milho, feijão, abóbora e hortaliças conforme época","Reservar área para cobertura de inverno, como aveia-preta e ervilhaca","Organizar plantios escalonados para distribuir colheitas"];
- else suggestions=["Definir culturas principais conforme solo, maquinário, mão de obra e mercado","Planejar rotação e cobertura do solo entre safras","Consultar ZARC para cada cultura, município e ciclo"];
- const result=$("#plannerResult");result.innerHTML=`<h3>Seu roteiro inicial</h3><p><strong>Local:</strong> ${loc} • ${state}<br><strong>Área:</strong> ${area}<br><strong>Objetivo:</strong> ${goal}</p><ul>${suggestions.map(s=>`<li>${s}</li>`).join("")}</ul><p><strong>Próximo passo:</strong> faça análise de solo, verifique a época adequada para cada cultivar e converse com a assistência técnica local. Este roteiro não é recomendação agronômica definitiva.</p><button type="button" class="card-link" id="savePlan">Salvar roteiro neste navegador →</button>`;
- result.classList.remove("hidden");
- $("#savePlan").addEventListener("click",()=>{localStorage.setItem("cultiveUltimoPlano",JSON.stringify({loc,state,goal,area,suggestions,created:new Date().toISOString()}));showToast("Roteiro salvo neste navegador.")});
-}
-function bindEvents(){
- $("#cropSearch").addEventListener("input",renderCrops);
- ["categoryFilter","scaleFilter","seasonFilter"].forEach(id=>$("#"+id).addEventListener("change",renderCrops));
- $("#globalSearchForm").addEventListener("submit",e=>{e.preventDefault();$("#cropSearch").value=$("#globalSearch").value;renderCrops();document.querySelector("#culturas").scrollIntoView({behavior:"smooth"})});
- $("#cropGrid").addEventListener("click",e=>{const fav=e.target.closest("[data-fav]");const open=e.target.closest("[data-open]");if(fav){const id=fav.dataset.fav;saved.has(id)?saved.delete(id):saved.add(id);saveFavorites();renderCrops()}else if(open)openCrop(open.dataset.open)});
- $("#monthGrid").addEventListener("click",e=>{const b=e.target.closest("[data-month]");if(b){selectedMonth=Number(b.dataset.month);renderMonths()}});
- $("#consortiumGrid").addEventListener("click",e=>{const b=e.target.closest("[data-consortium]");if(b){const c=consortia[Number(b.dataset.consortium)];$("#modalContent").innerHTML=`<span class="eyebrow">${c.type}</span><h2 id="modalTitle">${c.title}</h2><p>${c.description}</p><h3>Como as plantas se complementam</h3><ul>${c.points.map(p=>`<li>${p}</li>`).join("")}</ul><h3>Cuidados e limitações</h3><p>${c.care}</p><div class="notice">A compatibilidade depende de variedade, solo, clima, espaçamento e manejo. Teste em pequena escala e busque orientação técnica.</div>`;$("#cropModal").classList.remove("hidden");document.body.style.overflow="hidden"}});
- $("#plannerForm").addEventListener("submit",makePlan);
- $("#modalClose").addEventListener("click",closeModal);$("#cropModal").addEventListener("click",e=>{if(e.target===$("#cropModal"))closeModal()});
- $("#modalContent").addEventListener("click",e=>{if(e.target.id==="modalFavorite"&&activeModalCrop){const id=activeModalCrop.id;saved.has(id)?saved.delete(id):saved.add(id);saveFavorites();e.target.textContent=saved.has(id)?"♥ Remover dos salvos":"♡ Salvar esta cultura";renderCrops();showToast(saved.has(id)?"Cultura salva!":"Cultura removida.")}});
- $("#showFavorites").addEventListener("click",showFavorites);
- $("#menuToggle").addEventListener("click",()=>{const open=$("#mainNav").classList.toggle("open");$("#menuToggle").setAttribute("aria-expanded",String(open))});
- $("#mainNav").addEventListener("click",e=>{if(e.target.closest("a")){$("#mainNav").classList.remove("open");$("#menuToggle").setAttribute("aria-expanded","false")}});
- $("#backTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
- window.addEventListener("scroll",()=>$("#backTop").classList.toggle("visible",window.scrollY>500));
- document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
-}
-function init(){
- $("#year").textContent=new Date().getFullYear();populateCategories();saveFavorites();renderCrops();renderMonths();renderConsortia();bindEvents();
-}
-document.addEventListener("DOMContentLoaded",init);
+
+);
+
+
+/* 4. APRESENTAÇÃO MAIS COMPLETA NA ENTRADA DO SITE */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const hero = document.querySelector(".hero-content");
+
+  if (hero && !document.querySelector("#apresentacaoCultiveJunto")) {
+    const apresentacao = document.createElement("div");
+
+    apresentacao.id = "apresentacaoCultiveJunto";
+    apresentacao.style.cssText = `
+      margin-top: 28px;
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.88);
+      color: #245c3b;
+      border: 1px solid rgba(36,92,59,0.15);
+      max-width: 650px;
+      line-height: 1.65;
+    `;
+
+    apresentacao.innerHTML = `
+      <h3 style="margin:0 0 10px;">🌱 Conhecimento para cultivar melhor</h3>
+
+      <p style="margin:0 0 12px;">
+        O Cultive Junto é um guia educativo que reúne informações
+        sobre diferentes culturas agrícolas, hortaliças, frutíferas,
+        temperos e plantas utilizadas na cobertura do solo.
+      </p>
+
+      <p style="margin:0 0 12px;">
+        Aqui você pode conhecer as necessidades de cada planta,
+        aprender sobre preparo do solo, plantio, irrigação,
+        desenvolvimento, cuidados, problemas comuns e colheita.
+      </p>
+
+      <p style="margin:0;">
+        Também é possível explorar consórcios de culturas,
+        entender como organizar uma horta diversificada e
+        planejar atividades agrícolas conforme as estações do ano.
+      </p>
+    `;
+
+    hero.appendChild(apresentacao);
+  }
+
+  // Atualiza a área de culturas e os consórcios com os dados ampliados.
+  renderCrops();
+  renderConsortia();
+
+});
